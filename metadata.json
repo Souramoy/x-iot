@@ -1,0 +1,6 @@
+{
+  "name": "XIoT — Explainable Autonomous IoT Environmental Intelligence",
+  "description": "An explainable autonomous IoT environmental monitoring, fault detection, Random Forest + SHAP explainability, historical intelligence, decision policy, response verification, and incident reporting platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

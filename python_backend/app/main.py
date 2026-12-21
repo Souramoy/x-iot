@@ -368,6 +368,11 @@ def test_notification(body: NotificationTestRequest) -> list:
         recipient=str(svc.config["notifications_email_recipient"]),
     )
     svc.notifications = recs + svc.notifications[:39]
+    sms_recipient = str(svc.config["notifications_sms_recipient"])
+    if sms_recipient:
+        sms_record = svc.notifier.send_sms(sms_recipient, recs[0]["message"])
+        recs = recs + [sms_record]
+        svc.notifications = recs + svc.notifications[:39]
     return recs
 
 

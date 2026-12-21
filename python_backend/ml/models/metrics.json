@@ -1,0 +1,228 @@
+{
+  "model_name": "Random Forest Environmental Classifier (scikit-learn)",
+  "model_version": "rf-env-v1.0-sklearn-synth",
+  "trained_at": "2026-12-21T17:07:34.776150+00:00",
+  "dataset_label": "Synthetic Validation Dataset (NOT real-world sensor accuracy)",
+  "train_samples": 1012,
+  "test_samples": 338,
+  "n_estimators": 100,
+  "max_depth": 12,
+  "accuracy": 0.9941,
+  "macro_precision": 0.9943,
+  "macro_recall": 0.9942,
+  "macro_f1": 0.9941,
+  "classes": [
+    "NORMAL",
+    "GAS_HAZARD",
+    "POOR_AIR_QUALITY",
+    "TEMPERATURE_HAZARD",
+    "HIGH_ACTIVITY",
+    "LOW_LIGHT",
+    "FIRE_SUSPECTED",
+    "CRITICAL_ENVIRONMENT",
+    "SENSOR_ANOMALY"
+  ],
+  "per_class": [
+    {
+      "label": "NORMAL",
+      "support": 38,
+      "precision": 1.0,
+      "recall": 0.9474,
+      "f1": 0.973
+    },
+    {
+      "label": "GAS_HAZARD",
+      "support": 38,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "label": "POOR_AIR_QUALITY",
+      "support": 38,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "label": "TEMPERATURE_HAZARD",
+      "support": 37,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "label": "HIGH_ACTIVITY",
+      "support": 37,
+      "precision": 0.9487,
+      "recall": 1.0,
+      "f1": 0.9737
+    },
+    {
+      "label": "LOW_LIGHT",
+      "support": 37,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "label": "FIRE_SUSPECTED",
+      "support": 38,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "label": "CRITICAL_ENVIRONMENT",
+      "support": 37,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "label": "SENSOR_ANOMALY",
+      "support": 38,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  ],
+  "confusion_matrix": [
+    [
+      36,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      38,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      38,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      37,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      37,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      37,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      38,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      37,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      38
+    ]
+  ],
+  "global_feature_importance": [
+    {
+      "feature": "air_quality",
+      "label": "Air Quality (MQ-135)",
+      "mean_abs_importance": 0.2462
+    },
+    {
+      "feature": "gas_level",
+      "label": "Gas Sensor (MQ-2)",
+      "mean_abs_importance": 0.2139
+    },
+    {
+      "feature": "temperature",
+      "label": "Temperature",
+      "mean_abs_importance": 0.1976
+    },
+    {
+      "feature": "light_level",
+      "label": "Light (LDR)",
+      "mean_abs_importance": 0.1249
+    },
+    {
+      "feature": "humidity",
+      "label": "Humidity",
+      "mean_abs_importance": 0.1034
+    },
+    {
+      "feature": "sound_level",
+      "label": "Sound (LM393)",
+      "mean_abs_importance": 0.0771
+    },
+    {
+      "feature": "motion",
+      "label": "Motion (PIR)",
+      "mean_abs_importance": 0.0368
+    }
+  ]
+}

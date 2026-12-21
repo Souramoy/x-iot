@@ -73,11 +73,16 @@ def generate_incident_report(evidence: Dict[str, Any]) -> Dict[str, Any]:
                 "Do not invent any sensor value, probability, or hardware action.\n\n"
                 + json.dumps(sections)
             )
-            resp = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
-            if getattr(resp, "text", None):
-                narrative = resp.text.strip()
-                generator = "gemini-2.5-flash"
-                generator_note = "Generated server-side via Google GenAI SDK from structured evidence."
+            interaction = client.interactions.create(
+                model="gemini-3.5-flash-lite",
+                input=prompt,
+                store=False,
+            )
+            output_text = getattr(interaction, "output_text", None)
+            if output_text:
+                narrative = output_text.strip()
+                generator = "gemini-3.5-flash-lite"
+                generator_note = "Generated server-side via Gemini Interactions API from structured evidence."
                 status = "FINAL"
         except Exception as exc:  # pragma: no cover
             generator_note = f"Gemini unavailable ({exc}); used deterministic fallback."

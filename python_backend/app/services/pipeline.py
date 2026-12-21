@@ -8,7 +8,20 @@ from typing import Any, Dict, List
 
 from app.adapters.hardware_adapter import HardwareAdapter
 from app.adapters.simulation_adapter import SIMULATION_PRESETS, SimulationAdapter
-from app.config import GEMINI_API_KEY, HARDWARE_API_URL, HARDWARE_DEVICE_ID, HARDWARE_POLL_INTERVAL_MS, INGEST_KEY, READ_KEY
+from app.config import (
+    GEMINI_API_KEY,
+    HARDWARE_API_URL,
+    HARDWARE_DEVICE_ID,
+    HARDWARE_POLL_INTERVAL_MS,
+    INGEST_KEY,
+    READ_KEY,
+    SMTP_HOST,
+    SMTP_PASSWORD,
+    SMTP_USER,
+    TWILIO_ACCOUNT_SID,
+    TWILIO_AUTH_TOKEN,
+    TWILIO_FROM_NUMBER,
+)
 from app.database import SessionLocal
 from app.intelligence.classifier import SklearnEnvironmentalClassifier
 from app.intelligence.decision_engine import evaluate_decision
@@ -40,9 +53,9 @@ class XiotPipelineService:
             "historical_min_similarity_score": 0.72,
             "notification_cooldown_seconds": 120,
             "notifications_email_enabled": True,
-            "notifications_sms_enabled": False,
-            "notifications_email_recipient": "operator@example.local",
-            "notifications_sms_recipient": "",
+            "notifications_sms_enabled": True,
+            "notifications_email_recipient": "souramoys@gmail.com",
+            "notifications_sms_recipient": "+918536086205",
             "auto_execute_safe_policies": True,
             "require_approval_for_gas_hazard": True,
             "hardware_device_id": HARDWARE_DEVICE_ID,
@@ -67,6 +80,104 @@ class XiotPipelineService:
 
         # Run one nominal tick so the dashboard boots populated
         self.run_simulation_tick()
+
+    def _send_critical_environment_email(
+        self,
+        reading: Dict[str, Any],
+        prediction: Dict[str, Any],
+        explanation: Dict[str, Any],
+        health: List[Dict[str, Any]],
+        decision: Dict[str, Any],
+        event_id: str,
+    ) -> None:
+        event_class = prediction["predicted_class"]
+        if (
+            event_class not in {"CRITICAL_ENVIRONMENT", "FIRE_SUSPECTED", "GAS_HAZARD"}
+            or not self.config["notifications_email_enabled"]
+        ):
+            return
+
+        sensor_labels = {
+            "temperature": "Temperature (°C)",
+            "humidity": "Humidity (% RH)",
+            "gas_level": "MQ-2 gas (raw ADC; uncalibrated)",
+            "air_quality": "MQ-135 air quality (raw ADC; uncalibrated)",
+            "motion": "PIR motion",
+            "light_level": "LDR light",
+            "sound_level": "LM393 sound",
+        }
+        readings = "\n".join(
+            f"- {sensor_labels[key]}: "
+            f"{reading[key] if reading.get(key) is not None else 'MISSING'}"
+            for key in sensor_labels
+        )
+        top_features = explanation.get("contributions", [])[:3]
+        possible_reasons = (
+            "\n".join(
+                f"- {item['feature']}: contribution {item['contribution']:+.4f}"
+                for item in top_features
+            )
+            or explanation.get("explanation_text", "No feature attribution available.")
+        )
+        unhealthy = [item for item in health if item["health_status"] != "HEALTHY"]
+        sensor_findings = (
+            "\n".join(
+                f"- {item['sensor_key']}: {item['health_status']} "
+                f"({item.get('detected_fault') or 'warning'}, {item['reliability_score']}/100)"
+                for item in unhealthy
+            )
+            or "No sensor health faults were flagged."
+        )
+
+        if event_class in {"FIRE_SUSPECTED", "GAS_HAZARD"}:
+            next_steps = (
+                "Treat this as a possible fire/gas hazard: follow your site emergency procedure, "
+                "move people to safety, and contact emergency responders if danger is present. "
+                "Do not operate switches or start ventilation equipment until a qualified person "
+                "has assessed the area; automatic ventilation is held for human approval."
+            )
+        else:
+            next_steps = (
+                "Treat this as a critical environmental warning: follow site safety procedures, "
+                "verify the readings and sensor health from a safe location, and obtain operator "
+                "approval before activating equipment."
+            )
+
+        message = "\n".join(
+            [
+                f"Critical XIoT environmental alert: {event_class}",
+                f"Event ID: {event_id}",
+                f"Time: {reading['timestamp']}",
+                f"Device: {reading['device_id']} ({reading['source']})",
+                f"Model confidence: {prediction['confidence']:.1%}",
+                "",
+                "Reported readings:",
+                readings,
+                "",
+                "Possible contributing factors (model attribution, not confirmed physical causes):",
+                possible_reasons,
+                "",
+                "Sensor health:",
+                sensor_findings,
+                "",
+                f"System decision: {decision['selected_action_label']}",
+                f"Decision details: {decision['decision_explanation']}",
+                "",
+                "Recommended next steps:",
+                next_steps,
+            ]
+        )
+        records = self.notifier.maybe_emit(
+            trigger_type=event_class,
+            severity="CRITICAL",
+            subject=f"XIoT CRITICAL ALERT: {event_class}",
+            message=message,
+            dedupe_key=f"critical:{reading['device_id']}:{event_class}",
+            cooldown_seconds=max(5, int(self.config["notification_cooldown_seconds"])),
+            event_id=event_id,
+            recipient=str(self.config["notifications_email_recipient"]),
+        )
+        self.notifications = records + self.notifications[: 40 - len(records)]
 
     def _seed_actuators(self) -> List[Dict[str, Any]]:
         return [
@@ -320,6 +431,14 @@ class XiotPipelineService:
                 "notes": decision["decision_explanation"],
             }
             self.events.append(created_event)
+            self._send_critical_environment_email(
+                reading=reading,
+                prediction=prediction,
+                explanation=explanation,
+                health=health,
+                decision=decision,
+                event_id=event_id,
+            )
 
             if (
                 auto_act
@@ -439,8 +558,8 @@ class XiotPipelineService:
             "integrations": {
                 "gemini_configured": bool(GEMINI_API_KEY),
                 "hardware_api_configured": bool(HARDWARE_API_URL),
-                "smtp_configured": False,
-                "sms_configured": False,
+                "smtp_configured": bool(SMTP_HOST and SMTP_USER and SMTP_PASSWORD),
+                "sms_configured": bool(TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN and TWILIO_FROM_NUMBER),
                 "ingest_key_configured": bool(INGEST_KEY),
                 "read_key_configured": bool(READ_KEY),
             },

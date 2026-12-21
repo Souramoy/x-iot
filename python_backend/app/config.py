@@ -25,6 +25,18 @@ INGEST_KEY: str = os.getenv("INGEST_KEY", "").strip()
 READ_KEY: str = os.getenv("READ_KEY", "").strip()
 GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "").strip()
 
+SMTP_HOST: str = os.getenv("SMTP_HOST", "").strip()
+SMTP_PORT: int = int(os.getenv("SMTP_PORT", "587"))
+SMTP_USER: str = os.getenv("SMTP_USER", "").strip()
+SMTP_PASSWORD: str = os.getenv("SMTP_PASSWORD", "").strip()
+SMTP_FROM: str = os.getenv("SMTP_FROM", SMTP_USER).strip()
+
+TWILIO_ACCOUNT_SID: str = os.getenv("TWILIO_ACCOUNT_SID", "").strip()
+TWILIO_AUTH_TOKEN: str = os.getenv("TWILIO_AUTH_TOKEN", "").strip()
+TWILIO_FROM_NUMBER: str = os.getenv("TWILIO_FROM_NUMBER", "").strip()
+TWILIO_CONTENT_SID: str = os.getenv("TWILIO_CONTENT_SID", "").strip()
+TWILIO_MESSAGING_SERVICE_SID: str = os.getenv("TWILIO_MESSAGING_SERVICE_SID", "").strip()
+
 SENSOR_KEYS: List[str] = [
     "temperature",
     "humidity",
